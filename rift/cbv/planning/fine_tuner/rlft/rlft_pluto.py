@@ -236,7 +236,7 @@ class RLFTPluto(PLUTO):
         self.update_training_ckpt()
         
         # update inference model parameters
-        self.pluto_model.load_state_dict(self.load_infer_checkpoint(self.checkpoint, device_name=self.device))
+        self._load_infer_model_state(self.checkpoint)
 
         # clean the GPU memory
         del training_engine
@@ -290,7 +290,28 @@ class RLFTPluto(PLUTO):
             self.current_epoch = 0
         
         # the inference model
-        self.pluto_model.load_state_dict(self.load_infer_checkpoint(self.checkpoint, device_name=self.device))
+        self._load_infer_model_state(self.checkpoint)
+
+    def _load_infer_model_state(self, checkpoint: str):
+        """
+        Load inference weights with compatibility mode so optional keys
+        in checkpoints (e.g., architecture/version-specific buffers) do not
+        break evaluation.
+        """
+        incompatible_keys = self.pluto_model.load_state_dict(
+            self.load_infer_checkpoint(checkpoint, device_name=self.device),
+            strict=False,
+        )
+        if incompatible_keys.missing_keys:
+            self.logger.log(
+                f">> Missing keys when loading {self.name}: {incompatible_keys.missing_keys}",
+                'yellow',
+            )
+        if incompatible_keys.unexpected_keys:
+            self.logger.log(
+                f">> Unexpected keys when loading {self.name}: {incompatible_keys.unexpected_keys}",
+                'yellow',
+            )
 
     def save_model(self, episode):
         pass

@@ -579,7 +579,8 @@ class CarlaMap:
                     else:
                         return cell
 
-                lane_copy = lane_copy.applymap(extract_value)
+                # GeoDataFrame no longer guarantees applymap; use column-wise map for compatibility.
+                lane_copy = lane_copy.apply(lambda col: col.map(extract_value))
 
                 lane_dict = lane_copy.iloc[0].to_dict()
                 return lane_dict
