@@ -1103,7 +1103,7 @@ class AutoPilot(object):
         aim_1 = (-sin_theta * diff[0] + cos_theta * diff[1])
 
         angle = -math.degrees(math.atan2(-aim_1, aim_0))
-        angle = np.float_(angle) # So that the optimized function has the same datatype as output.
+        angle = np.float64(angle) # So that the optimized function has the same datatype as output.
         return angle
 
     def get_nearby_object(self, vehicle_position, actor_list, radius):

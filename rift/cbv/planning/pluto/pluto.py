@@ -127,13 +127,19 @@ class PLUTO(CBVBasePolicy):
     def get_render_data(self, env_id):
         return self._render_data[env_id]
 
+    def _torch_load_checkpoint(self, checkpoint: str, device_name: str):
+        try:
+            return torch.load(checkpoint, map_location=device_name, weights_only=False)
+        except TypeError:
+            return torch.load(checkpoint, map_location=device_name)
+
     def load_infer_checkpoint(self, checkpoint: str, device_name: str):
-        ckpt = torch.load(checkpoint, map_location=device_name)
+        ckpt = self._torch_load_checkpoint(checkpoint, device_name)
         state_dict = {k.replace("model.", ""): v for k, v in ckpt["state_dict"].items()}
         return state_dict
     
     def load_train_checkpoint(self, checkpoint: str, device_name: str):
-        ckpt = torch.load(checkpoint, map_location=device_name)
+        ckpt = self._torch_load_checkpoint(checkpoint, device_name)
         return ckpt['state_dict']
 
     def load_model(self, resume=True):

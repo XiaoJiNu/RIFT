@@ -18,7 +18,7 @@ def calculate_progress(path: List[StateSE2]) -> List[float]:
     y_position = [point.y for point in path]
     x_diff = np.diff(x_position)
     y_diff = np.diff(y_position)
-    points_diff: npt.NDArray[np.float_] = np.concatenate(([x_diff], [y_diff]), axis=0)
+    points_diff: npt.NDArray[np.float64] = np.concatenate(([x_diff], [y_diff]), axis=0)
     progress_diff = np.append(0, np.linalg.norm(points_diff, axis=0))
     return np.cumsum(progress_diff).tolist()  # type: ignore
 
@@ -50,7 +50,7 @@ def trim_path_up_to_progress(path: AbstractPath, progress: float) -> List[Progre
     )
 
     cut_path = [path.get_state_at_progress(progress)]  # add state at cut_off point
-    progress_list: npt.NDArray[np.float_] = np.array([point.progress for point in path.get_sampled_path()])
+    progress_list: npt.NDArray[np.float64] = np.array([point.progress for point in path.get_sampled_path()])
     trim_indices = np.argwhere(progress_list > progress)
 
     if trim_indices.size > 0:
@@ -77,7 +77,7 @@ def trim_path(path: AbstractPath, start: float, end: float) -> List[ProgressStat
 
     start_state, end_state = path.get_state_at_progresses([start, end])  # interpolated state at start point
 
-    progress_list: npt.NDArray[np.float_] = np.array([point.progress for point in path.get_sampled_path()])
+    progress_list: npt.NDArray[np.float64] = np.array([point.progress for point in path.get_sampled_path()])
     trim_front_indices = np.argwhere(progress_list > start)
     trim_tail_indices = np.argwhere(progress_list < end)
     if trim_front_indices.size > 0:

@@ -169,11 +169,10 @@ class NATLayer(nn.Module):
         self.attn = NeighborhoodAttention1D(
             dim,
             kernel_size=kernel_size,
-            dilation=dilation,
+            dilation=1 if dilation is None else dilation,
             num_heads=num_heads,
             qkv_bias=qkv_bias,
             qk_scale=qk_scale,
-            attn_drop=attn_drop,
             proj_drop=drop,
         )
 
